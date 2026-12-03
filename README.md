@@ -1,53 +1,54 @@
-# Quản lý mượn sách (CT449 – nhóm 01)
+# Quản lý mượn sách
 
-Web quản lý mượn sách cho nhân viên thư viện, xây dựng đúng theo CSDL **QuanLyMuonSach** (5 bảng, không thêm/sửa cột):
-`NHAXUATBAN`, `SACH`, `DOCGIA`, `THEODOIMUONSACH`, `NHANVIEN`.
+Bài tập lớn học phần CT449 - Phát triển ứng dụng web.
 
-Công nghệ: Vue 3 + Vite + Vue Router + Bootstrap 5 (frontend), Node.js + Express + Mongoose + JWT (backend), MongoDB.
+- Họ tên: Trương Vũ Bình
+- MSSV: B2306519
+- Nhóm: 01
 
-## Cần cài trước
-- Node.js 18 trở lên
-- MongoDB Community Server đang chạy ở `mongodb://127.0.0.1:27017`
+Web quản lý mượn sách cho nhân viên thư viện, làm theo CSDL QuanLyMuonSach gồm 5 bảng: NHAXUATBAN, SACH, DOCGIA, THEODOIMUONSACH, NHANVIEN.
 
-## Chạy (mở 2 cửa sổ terminal)
+Công nghệ: Vue 3 (Vite), Bootstrap 5 cho frontend; Node.js, Express, Mongoose, JWT cho backend; MongoDB.
+
+## Cài đặt
+
+Cần có Node.js 18 trở lên và MongoDB đang chạy ở `127.0.0.1:27017`.
 
 Backend:
+
 ```
 cd backend
 npm install
-copy .env.example .env      (macOS/Linux: cp .env.example .env)
-npm run seed                (nạp dữ liệu mẫu, chạy lại bất cứ lúc nào để reset)
+cp .env.example .env
+npm run seed
 npm start
 ```
-Frontend:
+
+(Windows dùng `copy` thay cho `cp`.)
+
+Frontend (mở terminal khác):
+
 ```
 cd frontend
 npm install
 npm run dev
 ```
-Mở http://localhost:5173
 
-Tài khoản mẫu: `NV001 / 123456` (Quản trị, thấy cả mục Nhân viên) và `NV002 / 123456` (Thủ thư).
+Truy cập http://localhost:5173
+
+Tài khoản thử: `NV001 / 123456` (Quản trị), `NV002 / 123456` (Thủ thư).
 
 ## Chức năng
-1. Đăng nhập / đăng xuất nhân viên (JWT). Chỉ NHANVIEN có Password nên chỉ nhân viên đăng nhập.
-2. CRUD Sách (tìm theo mã, tên, tác giả), Nhà xuất bản, Độc giả, Nhân viên (chỉ chức vụ Quản trị).
-3. Mượn sách: tạo dòng mới trong THEODOIMUONSACH, trừ SOQUYEN; không cho mượn khi hết sách hoặc khi độc giả đang mượn đúng quyển đó chưa trả.
-4. Trả sách: ghi NGAYTRA, cộng lại SOQUYEN.
-5. Tra cứu phiếu theo độc giả/sách, lọc chưa trả / quá hạn / đã trả.
-6. Thống kê: số sách, độc giả, đang mượn, quá hạn, 7 ngày gần nhất, top sách.
 
-## Quy ước theo lược đồ cố định
-- Đang mượn = `NGAYTRA` rỗng. Quá hạn không lưu trong CSDL, chỉ tính khi hiển thị: mượn quá `HAN_MUON_NGAY` (mặc định 14) ngày mà chưa trả.
-- Cột `NGUONGOC/TACGIA` lưu thành trường `NguonGocTacGia` (MongoDB không dùng dấu `/` trong tên trường).
-- Mã (MaSach, MaNXB, MaDocGia, MSNV) để trống khi thêm thì hệ thống tự sinh (S001, NXB001, DG001, NV001).
-- Mật khẩu nhân viên lưu dạng băm (bcrypt).
-- THEODOIMUONSACH có khóa (MaDocGia, MaSach, NgayMuon) nên cùng một độc giả không mượn cùng một quyển hai lần trong cùng một thời điểm ngày mượn.
+- Đăng nhập, đăng xuất bằng JWT
+- Quản lý sách, nhà xuất bản, độc giả, nhân viên (nhân viên chỉ Quản trị mới thấy)
+- Mượn sách, trả sách
+- Tra cứu phiếu mượn, lọc theo chưa trả, quá hạn, đã trả
+- Thống kê tổng quan
 
-## Kịch bản demo gợi ý (5 phút)
-1. Đăng nhập NV001 → xem Tổng quan (có 1 phiếu quá hạn).
-2. Vào Sách: thêm một sách mới (để trống mã), sửa giá, thử xóa NXB còn sách để thấy báo lỗi.
-3. Vào Độc giả: thêm một độc giả.
-4. Vào Mượn/trả: cho độc giả mới mượn sách vừa thêm → quay lại Sách thấy số quyển giảm.
-5. Lọc "Quá hạn", bấm Trả sách → số quyển tăng lại, trạng thái chuyển Đã trả.
-6. Đăng xuất, đăng nhập NV002 → không thấy mục Nhân viên.
+## Ghi chú
+
+- Phiếu chưa có ngày trả là đang mượn. Quá hạn được tính lúc hiển thị (mặc định 14 ngày), không lưu trong CSDL.
+- Cột `NGUONGOC/TACGIA` đặt tên trường là `NguonGocTacGia` vì MongoDB không dùng dấu `/` trong tên trường.
+- Để trống mã khi thêm thì hệ thống tự sinh (S001, NXB001, DG001, NV001).
+- Mật khẩu nhân viên được băm bằng bcrypt.
